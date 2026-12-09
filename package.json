@@ -4,6 +4,8 @@
   "description": "",
   "main": "knexfile.js",
   "scripts": {
+      "start": "node src/server.js",
+      "dev": "node --watch src/server.js",
       "db:migrate": "knex migrate:latest",
       "db:rollback": "knex migrate:rollback --all",
       "db:status": "knex migrate:status",
@@ -24,6 +26,7 @@
   "homepage": "https://github.com/Omarwaos/tarea_8#readme",
   "dependencies": {
     "dotenv": "^18.0.10",
+    "express": "^5.3.0",
     "knex": "^3.3.0",
     "mysql2": "^3.26.2"
   }
