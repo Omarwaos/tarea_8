@@ -1,21 +1,26 @@
 const path = require('path');
 const express = require('express');
+const helmet = require('helmet');
 const routes = require('./routes');
 const errorHandler = require('./middlewares/errorHandler');
+const { apiLimiter } = require('./middlewares/rateLimit');
 
 const app = express();
 
-// 1. Middlewares globales para leer JSON y datos de formularios en req.body
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// 1. Seguridad: cabeceras HTTP seguras
+app.use(helmet());
 
-// 2. Carpeta estática para el frontend (cuando agregues public/ más adelante)
+// 2. Middlewares globales con límite de tamaño de payload (evita saturación de memoria)
+app.use(express.json({ limit: '10kb' }));
+app.use(express.urlencoded({ extended: true, limit: '10kb' }));
+
+// 3. Carpeta estática para el frontend
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-// 3. Todas las rutas de la API vivirán bajo /api
-app.use('/api', routes);
+// 4. Todas las rutas de la API protegidas con el limitador anti-spam/DDoS
+app.use('/api', apiLimiter, routes);
 
-// 4. Manejo de rutas no encontradas (404)
+// 5. Manejo de rutas no encontradas (404)
 app.use((req, res) => {
   res.status(404).json({
     ok: false,
@@ -23,7 +28,7 @@ app.use((req, res) => {
   });
 });
 
-// 5. Middleware de errores (siempre debe ir al final de todos los app.use)
+// 6. Middleware de errores (siempre al final)
 app.use(errorHandler);
 
 module.exports = app;
