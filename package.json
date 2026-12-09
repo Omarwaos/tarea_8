@@ -1,0 +1,30 @@
+{
+  "name": "tarea_8",
+  "version": "1.0.0",
+  "description": "",
+  "main": "knexfile.js",
+  "scripts": {
+      "db:migrate": "knex migrate:latest",
+      "db:rollback": "knex migrate:rollback --all",
+      "db:status": "knex migrate:status",
+      "db:seed": "knex seed:run",
+      "db:reset": "npm run db:rollback && npm run db:migrate && npm run db:seed",
+      "db:make:migration": "knex migrate:make",
+      "db:make:seed": "knex seed:make"
+    },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Omarwaos/tarea_8.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Omarwaos/tarea_8/issues"
+  },
+  "homepage": "https://github.com/Omarwaos/tarea_8#readme",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "knex": "^3.3.0",
+    "mysql2": "^3.26.2"
+  }
+}
