@@ -12,7 +12,7 @@ exports.up = function (knex) {
       .notNullable()
       .references('id')
       .inTable('procesos')
-      .onDelete('CASCADE');
+      .onDelete('RESTRICT');
 
     table
       .integer('persona_id')
@@ -20,7 +20,7 @@ exports.up = function (knex) {
       .notNullable()
       .references('id')
       .inTable('personas')
-      .onDelete('CASCADE');
+      .onDelete('RESTRICT');
 
     table
       .integer('candidato_id')
@@ -28,7 +28,7 @@ exports.up = function (knex) {
       .notNullable()
       .references('id')
       .inTable('candidatos')
-      .onDelete('CASCADE');
+      .onDelete('RESTRICT');
 
     // REGLA DE NEGOCIO BLINDADA EN BD:
     // Impide a nivel de motor MySQL que un mismo trabajador vote más de una vez en el mismo proceso.

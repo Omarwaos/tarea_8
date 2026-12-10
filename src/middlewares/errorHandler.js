@@ -14,6 +14,14 @@ function errorHandler(err, req, res, next) {
     });
   }
 
+  // Error de MySQL: intentar eliminar un registro referenciado por otra tabla
+  if (err.code === 'ER_ROW_IS_REFERENCED_2') {
+    return res.status(409).json({
+      ok: false,
+      mensaje: 'No se puede eliminar este registro porque tiene votos o candidaturas asociadas.'
+    });
+  }
+
   // Error de MySQL: llave foránea inválida (ej. enviar un proceso_id o candidato_id que no existe)
   if (err.code === 'ER_NO_REFERENCED_ROW_2') {
     return res.status(400).json({

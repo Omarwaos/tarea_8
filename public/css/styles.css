@@ -1,0 +1,531 @@
+/* Variables base para mantener colores consistentes en toda la app */
+:root {
+  --color-primario: #1e3a8a;
+  --color-secundario: #2563eb;
+  --color-fondo: #f3f4f6;
+  --color-superficie: #ffffff;
+  --color-texto: #1f2937;
+  --color-borde: #d1d5db;
+  --color-peligro: #dc2626;
+  --color-exito: #16a34a;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+body {
+  background-color: var(--color-fondo);
+  color: var(--color-texto);
+}
+
+/* Navbar superior */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--color-superficie);
+  padding: 1rem 2rem;
+  border-bottom: 1px solid var(--color-borde);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.navbar-marca {
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: var(--color-primario);
+  letter-spacing: 0.5px;
+}
+
+.navbar-links {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.nav-btn {
+  background: transparent;
+  border: 2px solid transparent;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-texto);
+  transition: all 0.2s ease;
+}
+
+.nav-btn:hover {
+  background-color: var(--color-fondo);
+}
+
+.nav-btn.activo {
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+  background-color: #eff6ff;
+}
+
+/* Contenedor principal y control de vistas */
+.contenedor {
+  max-width: 1050px;
+  margin: 2rem auto;
+  padding: 0 1.25rem;
+}
+
+.vista {
+  display: none;
+  background-color: var(--color-superficie);
+  padding: 1.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--color-borde);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.vista.activa {
+  display: block;
+}
+
+.vista h2 {
+  margin-bottom: 1.25rem;
+  color: var(--color-primario);
+}
+
+/* Botones y controles de formulario */
+.btn {
+  background-color: var(--color-primario);
+  color: #ffffff;
+  border: none;
+  padding: 0.55rem 1.1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: opacity 0.2s ease;
+}
+
+.btn:hover { opacity: 0.9; }
+.btn-secundario { background-color: #4b5563; }
+.btn-peligro { background-color: var(--color-peligro); }
+
+.select, .input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background-color: #ffffff;
+}
+
+.controles-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Cabecera informativa de proceso */
+.info-proceso {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  background-color: #f8fafc;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+}
+
+.badge {
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.badge-activo { background-color: #dcfce7; color: #166534; }
+.badge-cerrado { background-color: #e5e7eb; color: #374151; }
+
+/* Tablas (Home y Trabajadores) */
+.tabla-contenedor {
+  overflow-x: auto;
+  margin-bottom: 1.25rem;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla th, .tabla td {
+  text-align: left;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--color-borde);
+}
+
+.tabla th {
+  background-color: #f8fafc;
+  color: var(--color-primario);
+  font-weight: 700;
+}
+
+.barra-fondo {
+  width: 100%;
+  max-width: 160px;
+  height: 8px;
+  background-color: #e5e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.barra-relleno {
+  height: 100%;
+  background-color: var(--color-secundario);
+}
+
+/* Tarjetas de Equipos */
+.grid-equipos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.card-equipo {
+  border: 1px solid var(--color-borde);
+  border-radius: 12px;
+  padding: 1.25rem;
+  background-color: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.card-equipo h3 {
+  color: var(--color-primario);
+  margin-bottom: 0.35rem;
+}
+
+.card-equipo .slogan {
+  font-style: italic;
+  color: #4b5563;
+  margin-bottom: 0.85rem;
+}
+
+.card-equipo hr {
+  border: none;
+  border-top: 1px solid var(--color-borde);
+  margin-bottom: 0.85rem;
+}
+
+.lista-propuestas {
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+}
+
+.mensaje-error {
+  padding: 0.85rem 1rem;
+  background-color: #fee2e2;
+  color: #991b1b;
+  border-radius: 8px;
+}
+
+/* Formulario CRUD de Trabajadores */
+.form-trabajador {
+  background-color: #f8fafc;
+  border: 1px solid var(--color-borde);
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.form-trabajador h3 {
+  margin-bottom: 1rem;
+  color: var(--color-primario);
+  font-size: 1.05rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.campo label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.acciones-form {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.btn-sm {
+  padding: 0.35rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+.btn-editar {
+  background-color: #d97706;
+}
+
+/* Mensajes de alerta y éxito */
+.mensaje-exito {
+  padding: 0.85rem 1rem;
+  background-color: #dcfce7;
+  color: #166534;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.mensaje-alerta {
+  padding: 1rem;
+  background-color: #fef3c7;
+  color: #92400e;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+/* Vista de Sufragio (fiel a los mockups) */
+.sufragio-box {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1rem 0;
+}
+
+.sufragio-buscador {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0.75rem 0 1.5rem;
+  flex-wrap: wrap;
+}
+
+.sufragio-buscador .input {
+  width: 240px;
+  text-align: center;
+  font-size: 1.05rem;
+  letter-spacing: 1px;
+}
+
+.nombre-votante {
+  font-size: 1.85rem;
+  font-weight: 800;
+  color: var(--color-texto);
+  margin: 0.75rem 0 1.25rem;
+}
+
+.divisor-sufragio {
+  border: none;
+  border-top: 2px solid var(--color-borde);
+  margin: 1.25rem 0;
+}
+
+.titulo-comicio-activo {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-primario);
+  margin-bottom: 1.25rem;
+}
+
+.grid-candidatos-voto {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.btn-candidato {
+  width: 200px;
+  min-height: 120px;
+  padding: 1rem;
+  border: 2px solid var(--color-primario);
+  border-radius: 14px;
+  background-color: #ffffff;
+  color: var(--color-texto);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  transition: all 0.2s ease;
+}
+
+.btn-candidato:hover {
+  background-color: #eff6ff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(30, 58, 138, 0.12);
+}
+
+.btn-candidato strong {
+  font-size: 1rem;
+  color: var(--color-primario);
+}
+
+.btn-candidato small {
+  font-size: 0.8rem;
+  color: #6b7280;
+  font-style: italic;
+}
+
+.texto-sin-comicios {
+  font-size: 1.15rem;
+  color: #4b5563;
+  padding: 1.5rem 0;
+}
+
+/* Paginación de la tabla de Trabajadores */
+.paginacion {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.btn-pagina {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-borde);
+  background-color: #ffffff;
+  color: var(--color-texto);
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.btn-pagina:hover:not(:disabled) {
+  background-color: #eff6ff;
+  border-color: var(--color-primario);
+  color: var(--color-primario);
+}
+
+.btn-pagina.activa {
+  background-color: var(--color-primario);
+  border-color: var(--color-primario);
+  color: #ffffff;
+}
+
+.btn-pagina:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Botón hamburguesa (oculto en escritorio) */
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  padding: 6px;
+  background: transparent;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.menu-toggle span {
+  display: block;
+  width: 100%;
+  height: 2.5px;
+  background-color: var(--color-primario);
+  border-radius: 2px;
+  transition: transform 0.25s ease, opacity 0.2s ease;
+}
+
+/* Animación a "X" cuando el menú está abierto */
+.menu-toggle.abierto span:nth-child(1) {
+  transform: translateY(7.5px) rotate(45deg);
+}
+.menu-toggle.abierto span:nth-child(2) {
+  opacity: 0;
+}
+.menu-toggle.abierto span:nth-child(3) {
+  transform: translateY(-7.5px) rotate(-45deg);
+}
+
+/* Estilos Responsive (tablets y celulares) */
+@media (max-width: 768px) {
+  .navbar {
+    position: relative;
+    padding: 0.85rem 1.25rem;
+  }
+
+  .menu-toggle {
+    display: flex;
+  }
+
+  .navbar-links {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    gap: 0.4rem;
+    background-color: var(--color-superficie);
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--color-borde);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+    z-index: 100;
+  }
+
+  .navbar-links.abierto {
+    display: flex;
+  }
+
+  .nav-btn {
+    width: 100%;
+    text-align: left;
+  }
+
+  .contenedor {
+    margin: 1rem auto;
+    padding: 0 0.75rem;
+  }
+
+  .vista {
+    padding: 1.15rem;
+  }
+
+  .controles-fila .input,
+  .controles-fila .select,
+  .sufragio-buscador .input,
+  .sufragio-buscador .btn {
+    width: 100% !important;
+  }
+
+  .nombre-votante {
+    font-size: 1.4rem;
+  }
+
+  .btn-candidato {
+    width: 100%;
+    min-height: 95px;
+  }
+}

@@ -225,12 +225,12 @@ exports.seed = async function (knex) {
   // Dejamos libre a persona_id 1 (DNI 77885500 - Mateo Alvarez) para votar en vivo,
   // y ya marcados a los IDs 11 al 16 (ej. DNI 74561289) para probar el bloqueo por voto repetido.
   const votosProceso3 = [
-    { proceso_id: 3, persona_id: 11, candidato_id: 8 },
-    { proceso_id: 3, persona_id: 12, candidato_id: 8 },
-    { proceso_id: 3, persona_id: 13, candidato_id: 9 },
-    { proceso_id: 3, persona_id: 14, candidato_id: 9 },
-    { proceso_id: 3, persona_id: 15, candidato_id: 9 },
-    { proceso_id: 3, persona_id: 16, candidato_id: 10 }
+  //  { proceso_id: 3, persona_id: 11, candidato_id: 8 },
+  //  { proceso_id: 3, persona_id: 12, candidato_id: 8 },
+  //  { proceso_id: 3, persona_id: 13, candidato_id: 9 },
+  // { proceso_id: 3, persona_id: 14, candidato_id: 9 },
+  //  { proceso_id: 3, persona_id: 15, candidato_id: 9 },
+  //  { proceso_id: 3, persona_id: 16, candidato_id: 10 }
   ];
 
   await knex('sufragios').insert([

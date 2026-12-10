@@ -12,7 +12,6 @@ async function iniciarServidor() {
 
     app.listen(PORT, () => {
       console.log(`Servidor escuchando en http://localhost:${PORT}`);
-      console.log(`Prueba rápida: http://localhost:${PORT}/api/health`);
     });
   } catch (error) {
     console.error('No se pudo conectar a la base de datos:', error.message);

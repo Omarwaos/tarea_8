@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GRUPOJAVAL - Sistema de Sufragio</title>
+  <link rel="icon" type="image/png" href="/favicon.webp">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <!-- Barra de navegación principal -->
+  <header class="navbar">
+    <div class="navbar-marca">GRUPOJAVAL</div>
+    <button
+      type="button"
+      id="btn-menu-movil"
+      class="menu-toggle"
+      aria-label="Abrir menú de navegación"
+      aria-expanded="false"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <nav id="navbar-links" class="navbar-links">
+      <button class="nav-btn activo" data-vista="home">Home</button>
+      <button class="nav-btn" data-vista="trabajadores">Trabajadores</button>
+      <button class="nav-btn" data-vista="equipos">Equipos</button>
+      <button class="nav-btn" data-vista="sufragio">Sufragio</button>
+    </nav>
+  </header>
+
+  <!-- Contenedor principal: solo se muestra la sección con la clase .activa -->
+  <main class="contenedor">
+    <section id="vista-home" class="vista activa">
+      <h2>Tabla de resumen</h2>
+      <div id="contenido-home">Cargando resultados...</div>
+    </section>
+
+    <section id="vista-trabajadores" class="vista">
+      <h2>Gestión de Trabajadores</h2>
+      <div id="contenido-trabajadores">Módulo CRUD en construcción...</div>
+    </section>
+
+    <section id="vista-equipos" class="vista">
+      <h2>Equipos y Propuestas</h2>
+      <div id="contenido-equipos">Módulo Equipos en construcción...</div>
+    </section>
+
+    <section id="vista-sufragio" class="vista">
+      <h2>Sufragio Electrónico</h2>
+      <div id="contenido-sufragio">Módulo Sufragio en construcción...</div>
+    </section>
+  </main>
+
+  <!-- type="module" permite usar import/export entre tus archivos de public/js/ -->
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

@@ -56,30 +56,82 @@ async function obtenerPersonaPorDni(req, res, next) {
 }
 
 /**
+ * Valida los datos de un trabajador antes de guardar o actualizar.
+ * Devuelve un mensaje de error si algo falla, o null si todo es válido.
+ */
+function validarDatosPersona({ dni, apellidos, nombres, genero, fecha_nacimiento, tipo_contrato }) {
+  // 1. DNI: exactamente 8 dígitos
+  if (!/^\d{8}$/.test(dni)) {
+    return 'El DNI debe contener exactamente 8 dígitos numéricos.';
+  }
+
+  // 2. Apellidos y Nombres: solo letras (incluye tildes y ñ), espacios y mínimo 2 caracteres
+  const regexTexto = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s'-]{2,100}$/;
+  if (!regexTexto.test(apellidos.trim())) {
+    return 'Los apellidos solo pueden contener letras y deben tener al menos 2 caracteres.';
+  }
+  if (!regexTexto.test(nombres.trim())) {
+    return 'Los nombres solo pueden contener letras y deben tener al menos 2 caracteres.';
+  }
+
+  // 3. Género y tipo de contrato válidos
+  if (!['M', 'F'].includes(genero)) {
+    return 'El género debe ser M o F.';
+  }
+  if (!['directo', 'tercero'].includes(tipo_contrato)) {
+    return 'El tipo de contrato debe ser directo o tercero.';
+  }
+
+  // 4. Fecha de nacimiento: formato YYYY-MM-DD y edad laboral coherente (entre 18 y 100 años)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha_nacimiento)) {
+    return 'La fecha de nacimiento no tiene un formato válido.';
+  }
+
+  const [anio, mes, dia] = fecha_nacimiento.split('-').map(Number);
+  const fechaNac = new Date(anio, mes - 1, dia);
+  const hoy = new Date();
+
+  // Comprueba que la fecha exista realmente (evita cosas como 2000-02-31)
+  if (
+    fechaNac.getFullYear() !== anio ||
+    fechaNac.getMonth() !== mes - 1 ||
+    fechaNac.getDate() !== dia
+  ) {
+    return 'La fecha de nacimiento no es una fecha real.';
+  }
+
+  // Calculamos la edad exacta
+  let edad = hoy.getFullYear() - anio;
+  const yaCumplio =
+    hoy.getMonth() > mes - 1 || (hoy.getMonth() === mes - 1 && hoy.getDate() >= dia);
+  if (!yaCumplio) edad--;
+
+  if (edad < 18 || edad > 100) {
+    return 'El trabajador debe tener entre 18 y 100 años de edad.';
+  }
+
+  return null;
+}
+
+/**
  * POST /api/personas
- * Registra un nuevo trabajador validando campos obligatorios y formato de DNI.
+ * Registra un nuevo trabajador validando campos obligatorios y reglas de negocio.
  */
 async function crearPersona(req, res, next) {
   try {
     const { dni, apellidos, nombres, genero, fecha_nacimiento, tipo_contrato } = req.body;
 
-    // Validación básica de campos obligatorios
     if (!dni || !apellidos || !nombres || !genero || !fecha_nacimiento || !tipo_contrato) {
-      return res.status(400).json({
-        ok: false,
-        mensaje: 'Todos los campos son obligatorios.'
-      });
+      return res.status(400).json({ ok: false, mensaje: 'Todos los campos son obligatorios.' });
     }
 
-    // Validamos que el DNI tenga exactamente 8 dígitos numéricos
-    if (!/^\d{8}$/.test(dni)) {
-      return res.status(400).json({
-        ok: false,
-        mensaje: 'El DNI debe contener exactamente 8 dígitos numéricos.'
-      });
+    const errorValidacion = validarDatosPersona({
+      dni, apellidos, nombres, genero, fecha_nacimiento, tipo_contrato
+    });
+    if (errorValidacion) {
+      return res.status(400).json({ ok: false, mensaje: errorValidacion });
     }
 
-    // insert() en MySQL devuelve un arreglo con el ID autogenerado: [nuevoId]
     const [id] = await db('personas').insert({
       dni,
       apellidos: apellidos.trim(),
@@ -97,7 +149,6 @@ async function crearPersona(req, res, next) {
       data: nuevaPersona
     });
   } catch (error) {
-    // Si el DNI ya existe, MySQL lanza ER_DUP_ENTRY y errorHandler responde 409 automáticamente
     next(error);
   }
 }
@@ -116,24 +167,23 @@ async function actualizarPersona(req, res, next) {
       return res.status(404).json({ ok: false, mensaje: 'Trabajador no encontrado.' });
     }
 
-    if (dni && !/^\d{8}$/.test(dni)) {
-      return res.status(400).json({
-        ok: false,
-        mensaje: 'El DNI debe contener exactamente 8 dígitos numéricos.'
-      });
+    const datosFinales = {
+      dni: dni ?? existe.dni,
+      apellidos: apellidos !== undefined ? apellidos.trim() : existe.apellidos,
+      nombres: nombres !== undefined ? nombres.trim() : existe.nombres,
+      genero: genero ?? existe.genero,
+      fecha_nacimiento: fecha_nacimiento ?? existe.fecha_nacimiento,
+      tipo_contrato: tipo_contrato ?? existe.tipo_contrato
+    };
+
+    const errorValidacion = validarDatosPersona(datosFinales);
+    if (errorValidacion) {
+      return res.status(400).json({ ok: false, mensaje: errorValidacion });
     }
 
-    await db('personas')
-      .where({ id })
-      .update({
-        dni: dni ?? existe.dni,
-        apellidos: apellidos ? apellidos.trim() : existe.apellidos,
-        nombres: nombres ? nombres.trim() : existe.nombres,
-        genero: genero ?? existe.genero,
-        fecha_nacimiento: fecha_nacimiento ?? existe.fecha_nacimiento,
-        tipo_contrato: tipo_contrato ?? existe.tipo_contrato
-      });
+    await db('personas').where({ id }).update(datosFinales);
 
+    // Esta era la línea que faltaba para devolver el registro actualizado
     const actualizada = await db('personas').where({ id }).first();
 
     res.json({
@@ -150,9 +200,27 @@ async function actualizarPersona(req, res, next) {
  * DELETE /api/personas/:id
  * Elimina un trabajador por ID.
  */
+/**
+ * DELETE /api/personas/:id
+ * Elimina un trabajador solo si no tiene votos ni candidaturas registradas.
+ */
 async function eliminarPersona(req, res, next) {
   try {
     const { id } = req.params;
+
+    // Verificamos si el trabajador tiene historial electoral
+    const [tieneVotos, esCandidato] = await Promise.all([
+      db('sufragios').where({ persona_id: id }).first(),
+      db('candidatos').where({ persona_id: id }).first()
+    ]);
+
+    if (tieneVotos || esCandidato) {
+      return res.status(409).json({
+        ok: false,
+        mensaje: 'No se puede eliminar este trabajador porque ya tiene votos o candidaturas registradas.'
+      });
+    }
+
     const eliminados = await db('personas').where({ id }).del();
 
     if (!eliminados) {

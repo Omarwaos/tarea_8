@@ -15,7 +15,7 @@ exports.up = function (knex) {
       .notNullable()
       .references('id')
       .inTable('procesos')
-      .onDelete('CASCADE'); // Si se elimina un proceso, se eliminan sus candidatos automáticamente
+      .onDelete('RESTRICT'); 
 
     table
       .integer('persona_id')
@@ -23,7 +23,7 @@ exports.up = function (knex) {
       .notNullable()
       .references('id')
       .inTable('personas')
-      .onDelete('CASCADE');
+      .onDelete('RESTRICT');
 
     table.string('slogan', 200).notNullable();
 
