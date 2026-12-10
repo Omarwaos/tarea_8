@@ -1,8 +1,5 @@
 const db = require('../config/db');
 
-/**
- * Helper: devuelve la fecha y hora local actual del servidor.
- */
 function obtenerFechaHoraLocal() {
   const ahora = new Date();
   const anio = ahora.getFullYear();
@@ -19,9 +16,6 @@ function obtenerFechaHoraLocal() {
   };
 }
 
-/**
- * Helper: busca el proceso de elección que esté habilitado en este exacto día y hora.
- */
 async function buscarProcesoActivo() {
   const { fechaActual, horaActual } = obtenerFechaHoraLocal();
 
@@ -34,17 +28,11 @@ async function buscarProcesoActivo() {
 
 /**
  * GET /api/sufragios/estado/:dni
- * Paso 1 del mockup de Sufragio:
- * - Valida que el DNI exista en el padrón.
- * - Verifica si hay un comicio activo ahora.
- * - Verifica si el trabajador ya sufragó en ese comicio.
- * - Devuelve la lista de candidatos para votar (si está habilitado).
  */
 async function verificarEstadoSufragio(req, res, next) {
   try {
     const { dni } = req.params;
 
-    // 1. Buscar trabajador por DNI
     const persona = await db('personas').where({ dni }).first();
     if (!persona) {
       return res.status(404).json({
@@ -55,7 +43,6 @@ async function verificarEstadoSufragio(req, res, next) {
 
     const nombreFormato = `${persona.apellidos}, ${persona.nombres}`;
 
-    // 2. Verificar si existe un comicio activo en este momento
     const procesoActivo = await buscarProcesoActivo();
     if (!procesoActivo) {
       return res.json({
@@ -67,7 +54,6 @@ async function verificarEstadoSufragio(req, res, next) {
       });
     }
 
-    // 3. Verificar si la persona ya sufragó en el proceso activo
     const votoExistente = await db('sufragios')
       .where({ proceso_id: procesoActivo.id, persona_id: persona.id })
       .first();
@@ -83,7 +69,6 @@ async function verificarEstadoSufragio(req, res, next) {
       });
     }
 
-    // 4. Traer los candidatos del proceso activo para mostrarlos en pantalla
     const candidatos = await db('candidatos as c')
       .join('personas as p', 'c.persona_id', 'p.id')
       .where('c.proceso_id', procesoActivo.id)
@@ -107,9 +92,6 @@ async function verificarEstadoSufragio(req, res, next) {
 
 /**
  * POST /api/sufragios
- * Paso 2 del mockup de Sufragio:
- * Registra el voto validando nuevamente horario activo, candidato válido y voto único.
- * Body esperado: { "dni": "77885500", "candidato_id": 8 }
  */
 async function registrarSufragio(req, res, next) {
   try {
@@ -122,13 +104,11 @@ async function registrarSufragio(req, res, next) {
       });
     }
 
-    // 1. Validar que el trabajador exista
     const persona = await db('personas').where({ dni }).first();
     if (!persona) {
       return res.status(404).json({ ok: false, mensaje: 'Trabajador no encontrado.' });
     }
 
-    // 2. Validar que siga habiendo un proceso activo en este instante
     const procesoActivo = await buscarProcesoActivo();
     if (!procesoActivo) {
       return res.status(400).json({
@@ -137,7 +117,6 @@ async function registrarSufragio(req, res, next) {
       });
     }
 
-    // 3. Validar que el candidato realmente pertenezca al proceso activo
     const candidato = await db('candidatos')
       .where({ id: candidato_id, proceso_id: procesoActivo.id })
       .first();
@@ -149,7 +128,6 @@ async function registrarSufragio(req, res, next) {
       });
     }
 
-    // 4. Validar que el trabajador no haya votado antes en este proceso
     const votoExistente = await db('sufragios')
       .where({ proceso_id: procesoActivo.id, persona_id: persona.id })
       .first();
@@ -161,7 +139,6 @@ async function registrarSufragio(req, res, next) {
       });
     }
 
-    // 5. Registrar el voto
     const [id] = await db('sufragios').insert({
       proceso_id: procesoActivo.id,
       persona_id: persona.id,

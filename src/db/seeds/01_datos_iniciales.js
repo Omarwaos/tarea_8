@@ -1,17 +1,4 @@
-/**
- * Semilla inicial: Puebla las 5 tablas con datos de prueba realistas para GRUPOJAVAL.
- * - 30 trabajadores (personas)
- * - 3 procesos de sufragio (2 pasados + 1 activo hoy)
- * - 10 candidatos en total (entre 3 y 4 por proceso, respetando el máximo de 5)
- * - 30 propuestas (3 por cada candidato)
- * - Votos simulados (sufragios) para probar resultados y validación de voto duplicado
- */
 
-/**
- * Helper para obtener la fecha local en formato YYYY-MM-DD.
- * Nota: NO usamos new Date().toISOString() porque usa hora UTC y en Perú (UTC-5)
- * a partir de las 7:00 PM devolvería la fecha del día siguiente.
- */
 function obtenerFechaLocalHoy() {
   const hoy = new Date();
   const anio = hoy.getFullYear();
@@ -29,8 +16,6 @@ exports.seed = async function (knex) {
   await knex('procesos').del();
   await knex('personas').del();
 
-  // 2. INSERTAR 30 TRABAJADORES (PERSONAS)
-  // Asignamos IDs explícitos para enlazar fácilmente candidatos y votos en esta semilla.
   await knex('personas').insert([
     { id: 1,  dni: '77885500', apellidos: 'Alvarez Mendoza',   nombres: 'Mateo Daniel',      genero: 'M', fecha_nacimiento: '1992-05-14', tipo_contrato: 'directo' },
     { id: 2,  dni: '45128934', apellidos: 'Perez Morales',     nombres: 'Juan Carlos',       genero: 'M', fecha_nacimiento: '1990-08-21', tipo_contrato: 'directo' },
@@ -64,8 +49,6 @@ exports.seed = async function (knex) {
     { id: 30, dni: '71678923', apellidos: 'Navarro Palacios',  nombres: 'Claudia Vanessa',   genero: 'F', fecha_nacimiento: '1993-05-20', tipo_contrato: 'directo' }
   ]);
 
-  // 3. INSERTAR 3 PROCESOS DE SUFRAGIO
-  // Dos pasados (para consultar en "Comicios pasados") y uno activo hoy todo el día (para probar votaciones).
   const fechaHoy = obtenerFechaLocalHoy();
 
   await knex('procesos').insert([
@@ -89,32 +72,27 @@ exports.seed = async function (knex) {
       id: 3,
       objetivo: 'Comité deporte 2027-1',
       periodo: '2027-I',
-      fecha_sufragio: fechaHoy, // Siempre activo hoy al correr db:reset
+      fecha_sufragio: fechaHoy,
       hora_inicio: '00:00:00',
       hora_fin: '23:59:59'
     }
   ]);
 
-  // 4. INSERTAR CANDIDATOS (máximo 5 por proceso)
   await knex('candidatos').insert([
-    // Proceso 1: Comité de Seguridad y Salud 2026-1 (3 candidatos)
     { id: 1, proceso_id: 1, persona_id: 1,  slogan: 'Cuerpo sano en mente sana' },
     { id: 2, proceso_id: 1, persona_id: 5,  slogan: 'Cuidando nuestra salud' },
     { id: 3, proceso_id: 1, persona_id: 6,  slogan: 'Prevención y seguridad para todos' },
 
-    // Proceso 2: Comité de Bienestar Social 2026-2 (4 candidatos)
     { id: 4, proceso_id: 2, persona_id: 7,  slogan: 'Unidos por un mejor clima laboral' },
     { id: 5, proceso_id: 2, persona_id: 8,  slogan: 'Escuchamos tu voz, creamos cambios' },
     { id: 6, proceso_id: 2, persona_id: 9,  slogan: 'Bienestar real para cada equipo' },
     { id: 7, proceso_id: 2, persona_id: 10, slogan: 'Más integración, mejores resultados' },
 
-    // Proceso 3 (ACTIVO): Comité deporte 2027-1 (3 candidatos del mockup)
     { id: 8,  proceso_id: 3, persona_id: 2, slogan: 'Deporte que une a toda la empresa' },
     { id: 9,  proceso_id: 3, persona_id: 3, slogan: 'Energía, disciplina y juego limpio' },
     { id: 10, proceso_id: 3, persona_id: 4, slogan: 'Más espacios deportivos para todos' }
   ]);
 
-  // 5. INSERTAR PROPUESTAS (mínimo 3 por cada candidato)
   await knex('propuestas').insert([
     // Candidato 1 (Mateo Daniel Alvarez Mendoza)
     { candidato_id: 1, descripcion: 'Implementar pausas activas guiadas de 10 minutos cada turno' },
@@ -167,10 +145,8 @@ exports.seed = async function (knex) {
     { candidato_id: 10, descripcion: 'Premiar la participación constante con incentivos y días libres' }
   ]);
 
-  // 6. INSERTAR VOTOS SIMULADOS (SUFRAGIOS)
-  // Proceso 1 (pasado): 20 votos distribuidos
+
   const votosProceso1 = [
-    // 9 votos para candidato 1
     { proceso_id: 1, persona_id: 1,  candidato_id: 1 },
     { proceso_id: 1, persona_id: 2,  candidato_id: 1 },
     { proceso_id: 1, persona_id: 3,  candidato_id: 1 },
@@ -180,14 +156,14 @@ exports.seed = async function (knex) {
     { proceso_id: 1, persona_id: 9,  candidato_id: 1 },
     { proceso_id: 1, persona_id: 10, candidato_id: 1 },
     { proceso_id: 1, persona_id: 11, candidato_id: 1 },
-    // 6 votos para candidato 2
+
     { proceso_id: 1, persona_id: 5,  candidato_id: 2 },
     { proceso_id: 1, persona_id: 12, candidato_id: 2 },
     { proceso_id: 1, persona_id: 13, candidato_id: 2 },
     { proceso_id: 1, persona_id: 14, candidato_id: 2 },
     { proceso_id: 1, persona_id: 15, candidato_id: 2 },
     { proceso_id: 1, persona_id: 16, candidato_id: 2 },
-    // 5 votos para candidato 3
+
     { proceso_id: 1, persona_id: 6,  candidato_id: 3 },
     { proceso_id: 1, persona_id: 17, candidato_id: 3 },
     { proceso_id: 1, persona_id: 18, candidato_id: 3 },
@@ -195,40 +171,35 @@ exports.seed = async function (knex) {
     { proceso_id: 1, persona_id: 20, candidato_id: 3 }
   ];
 
-  // Proceso 2 (pasado): 18 votos distribuidos
   const votosProceso2 = [
-    // 6 votos para candidato 4
     { proceso_id: 2, persona_id: 1,  candidato_id: 4 },
     { proceso_id: 2, persona_id: 2,  candidato_id: 4 },
     { proceso_id: 2, persona_id: 3,  candidato_id: 4 },
     { proceso_id: 2, persona_id: 7,  candidato_id: 4 },
     { proceso_id: 2, persona_id: 11, candidato_id: 4 },
     { proceso_id: 2, persona_id: 12, candidato_id: 4 },
-    // 5 votos para candidato 5
+
     { proceso_id: 2, persona_id: 4,  candidato_id: 5 },
     { proceso_id: 2, persona_id: 8,  candidato_id: 5 },
     { proceso_id: 2, persona_id: 13, candidato_id: 5 },
     { proceso_id: 2, persona_id: 14, candidato_id: 5 },
     { proceso_id: 2, persona_id: 15, candidato_id: 5 },
-    // 4 votos para candidato 6
+
     { proceso_id: 2, persona_id: 5,  candidato_id: 6 },
     { proceso_id: 2, persona_id: 9,  candidato_id: 6 },
     { proceso_id: 2, persona_id: 16, candidato_id: 6 },
     { proceso_id: 2, persona_id: 17, candidato_id: 6 },
-    // 3 votos para candidato 7
+
     { proceso_id: 2, persona_id: 6,  candidato_id: 7 },
     { proceso_id: 2, persona_id: 10, candidato_id: 7 },
     { proceso_id: 2, persona_id: 18, candidato_id: 7 }
   ];
 
-  // Proceso 3 (ACTIVO): 6 votos iniciales.
-  // Dejamos libre a persona_id 1 (DNI 77885500 - Mateo Alvarez) para votar en vivo,
-  // y ya marcados a los IDs 11 al 16 (ej. DNI 74561289) para probar el bloqueo por voto repetido.
   const votosProceso3 = [
   //  { proceso_id: 3, persona_id: 11, candidato_id: 8 },
   //  { proceso_id: 3, persona_id: 12, candidato_id: 8 },
   //  { proceso_id: 3, persona_id: 13, candidato_id: 9 },
-  // { proceso_id: 3, persona_id: 14, candidato_id: 9 },
+  //  { proceso_id: 3, persona_id: 14, candidato_id: 9 },
   //  { proceso_id: 3, persona_id: 15, candidato_id: 9 },
   //  { proceso_id: 3, persona_id: 16, candidato_id: 10 }
   ];

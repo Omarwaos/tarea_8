@@ -1,11 +1,7 @@
-/**
- * Migración: Tabla de propuestas por candidato (mínimo 3 referenciales por candidato)
- */
 exports.up = function (knex) {
   return knex.schema.createTable('propuestas', (table) => {
     table.increments('id').primary();
 
-    // Cada propuesta pertenece a un candidato específico dentro de un proceso
     table
       .integer('candidato_id')
       .unsigned()

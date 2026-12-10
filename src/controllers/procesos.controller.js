@@ -1,8 +1,5 @@
 const db = require('../config/db');
 
-/**
- * Helper: devuelve la fecha (YYYY-MM-DD) y hora (HH:MM:SS) local del servidor.
- */
 function obtenerFechaHoraLocal() {
   const ahora = new Date();
   const anio = ahora.getFullYear();
@@ -28,7 +25,6 @@ async function listarProcesos(req, res, next) {
     const { fechaActual, horaActual } = obtenerFechaHoraLocal();
     const procesos = await db('procesos').select('*').orderBy('fecha_sufragio', 'desc');
 
-    // Agregamos una bandera calculada "activo" para que el frontend sepa cuál es el vigente
     const data = procesos.map((p) => ({
       ...p,
       activo:
@@ -56,7 +52,6 @@ async function obtenerEquiposPorProceso(req, res, next) {
       return res.status(404).json({ ok: false, mensaje: 'Proceso de elección no encontrado.' });
     }
 
-    // Traemos los candidatos haciendo JOIN con personas para obtener sus nombres completos
     const candidatos = await db('candidatos as c')
       .join('personas as p', 'c.persona_id', 'p.id')
       .where('c.proceso_id', id)
@@ -69,13 +64,11 @@ async function obtenerEquiposPorProceso(req, res, next) {
         'p.apellidos'
       );
 
-    // Traemos todas las propuestas de esos candidatos en una sola consulta (evita consultas N+1)
     const candidatoIds = candidatos.map((c) => c.id);
     const propuestas = candidatoIds.length
       ? await db('propuestas').whereIn('candidato_id', candidatoIds).select('id', 'candidato_id', 'descripcion')
       : [];
 
-    // Agrupamos cada lista de propuestas dentro de su candidato correspondiente
     const candidatosConPropuestas = candidatos.map((c) => ({
       ...c,
       nombre_completo: `${c.nombres} ${c.apellidos}`,
@@ -96,7 +89,6 @@ async function obtenerEquiposPorProceso(req, res, next) {
 
 /**
  * GET /api/procesos/:id/resultados
- * Calcula la "Tabla de resumen" (Candidato, Puntos, %) para el Home.
  * Si se llama sin ID (GET /api/procesos/activo/resultados), busca el proceso activo o el más reciente.
  */
 async function obtenerResultados(req, res, next) {
@@ -106,7 +98,6 @@ async function obtenerResultados(req, res, next) {
     if (req.params.id) {
       proceso = await db('procesos').where({ id: req.params.id }).first();
     } else {
-      // Buscamos primero si hay un proceso activo ahora; si no, mostramos el más reciente
       const { fechaActual, horaActual } = obtenerFechaHoraLocal();
       proceso = await db('procesos')
         .where('fecha_sufragio', fechaActual)
@@ -123,7 +114,6 @@ async function obtenerResultados(req, res, next) {
       return res.status(404).json({ ok: false, mensaje: 'No existen procesos registrados.' });
     }
 
-    // LEFT JOIN con sufragios: así los candidatos con 0 votos también aparecen en la tabla
     const conteo = await db('candidatos as c')
       .join('personas as p', 'c.persona_id', 'p.id')
       .leftJoin('sufragios as s', 'c.id', 's.candidato_id')
@@ -138,7 +128,6 @@ async function obtenerResultados(req, res, next) {
       )
       .orderBy('puntos', 'desc');
 
-    // Sumamos el total de votos para calcular el porcentaje de cada candidato
     const totalVotos = conteo.reduce((acc, item) => acc + Number(item.puntos), 0);
 
     const resultados = conteo.map((item) => {

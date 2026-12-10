@@ -25,7 +25,6 @@ app.use((req, res) => {
   });
 });
 
-// 6. Middleware de errores
 app.use(errorHandler);
 
 module.exports = app;

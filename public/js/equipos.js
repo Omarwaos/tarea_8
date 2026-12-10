@@ -1,9 +1,5 @@
 import { apiFetch } from './app.js';
 
-/**
- * Carga la vista Equipos:
- * Lista los comicios en un desplegable y permite consultar sus candidatos y propuestas.
- */
 export async function cargarEquipos() {
   const contenedor = document.getElementById('contenido-equipos');
   contenedor.innerHTML = '<p>Cargando comicios...</p>';
@@ -36,7 +32,6 @@ export async function cargarEquipos() {
 
 
 
-    // Cargamos automáticamente el primer comicio para que la pantalla no salga vacía
     await mostrarEquiposDeProceso(select.value);
   } catch (error) {
     contenedor.innerHTML = `<div class="mensaje-error">${error.message}</div>`;

@@ -1,9 +1,5 @@
 const db = require('../config/db');
 
-/**
- * GET /api/personas
- * Lista todos los trabajadores ordenados alfabéticamente por apellidos y nombres.
- */
 async function listarPersonas(req, res, next) {
   try {
     const personas = await db('personas')
@@ -55,17 +51,13 @@ async function obtenerPersonaPorDni(req, res, next) {
   }
 }
 
-/**
- * Valida los datos de un trabajador antes de guardar o actualizar.
- * Devuelve un mensaje de error si algo falla, o null si todo es válido.
- */
 function validarDatosPersona({ dni, apellidos, nombres, genero, fecha_nacimiento, tipo_contrato }) {
-  // 1. DNI: exactamente 8 dígitos
+  // 1. DNI
   if (!/^\d{8}$/.test(dni)) {
     return 'El DNI debe contener exactamente 8 dígitos numéricos.';
   }
 
-  // 2. Apellidos y Nombres: solo letras (incluye tildes y ñ), espacios y mínimo 2 caracteres
+  // 2. Apellidos y Nombres
   const regexTexto = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s'-]{2,100}$/;
   if (!regexTexto.test(apellidos.trim())) {
     return 'Los apellidos solo pueden contener letras y deben tener al menos 2 caracteres.';
@@ -74,7 +66,6 @@ function validarDatosPersona({ dni, apellidos, nombres, genero, fecha_nacimiento
     return 'Los nombres solo pueden contener letras y deben tener al menos 2 caracteres.';
   }
 
-  // 3. Género y tipo de contrato válidos
   if (!['M', 'F'].includes(genero)) {
     return 'El género debe ser M o F.';
   }
@@ -82,7 +73,6 @@ function validarDatosPersona({ dni, apellidos, nombres, genero, fecha_nacimiento
     return 'El tipo de contrato debe ser directo o tercero.';
   }
 
-  // 4. Fecha de nacimiento: formato YYYY-MM-DD y edad laboral coherente (entre 18 y 100 años)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha_nacimiento)) {
     return 'La fecha de nacimiento no tiene un formato válido.';
   }
@@ -91,7 +81,7 @@ function validarDatosPersona({ dni, apellidos, nombres, genero, fecha_nacimiento
   const fechaNac = new Date(anio, mes - 1, dia);
   const hoy = new Date();
 
-  // Comprueba que la fecha exista realmente (evita cosas como 2000-02-31)
+  // Comprueba que la fecha exista realmente
   if (
     fechaNac.getFullYear() !== anio ||
     fechaNac.getMonth() !== mes - 1 ||
@@ -100,7 +90,6 @@ function validarDatosPersona({ dni, apellidos, nombres, genero, fecha_nacimiento
     return 'La fecha de nacimiento no es una fecha real.';
   }
 
-  // Calculamos la edad exacta
   let edad = hoy.getFullYear() - anio;
   const yaCumplio =
     hoy.getMonth() > mes - 1 || (hoy.getMonth() === mes - 1 && hoy.getDate() >= dia);
@@ -183,7 +172,6 @@ async function actualizarPersona(req, res, next) {
 
     await db('personas').where({ id }).update(datosFinales);
 
-    // Esta era la línea que faltaba para devolver el registro actualizado
     const actualizada = await db('personas').where({ id }).first();
 
     res.json({
@@ -196,10 +184,7 @@ async function actualizarPersona(req, res, next) {
   }
 }
 
-/**
- * DELETE /api/personas/:id
- * Elimina un trabajador por ID.
- */
+
 /**
  * DELETE /api/personas/:id
  * Elimina un trabajador solo si no tiene votos ni candidaturas registradas.

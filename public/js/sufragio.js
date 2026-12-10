@@ -1,8 +1,5 @@
 import { apiFetch } from './app.js';
 
-/**
- * Inicializa la vista de Sufragio Electrónico.
- */
 export function iniciarSufragio() {
   const contenedor = document.getElementById('contenido-sufragio');
 
@@ -60,11 +57,6 @@ async function buscarTrabajadorParaVotar(e) {
   }
 }
 
-/**
- * Pinta el nombre del trabajador y, debajo de la línea:
- * - Si puede votar: el nombre del comité y los botones de cada candidato.
- * - Si no hay comicios activos o ya votó: el mensaje correspondiente.
- */
 function renderizarResultadoBusqueda(res) {
   const zona = document.getElementById('zona-votacion');
 
@@ -78,7 +70,6 @@ function renderizarResultadoBusqueda(res) {
     return;
   }
 
-  // Caso 2: El trabajador ya emitió su voto en este proceso
   if (!res.puede_votar && res.motivo === 'YA_SUFRAGO') {
     zona.innerHTML = `
       <div class="nombre-votante">${res.persona.nombre_completo}</div>
@@ -90,7 +81,6 @@ function renderizarResultadoBusqueda(res) {
     return;
   }
 
-  // Caso 3: Habilitado para votar (mockup 5)
   const botonesHtml = res.candidatos
     .map(
       (c) => `
@@ -116,7 +106,6 @@ function renderizarResultadoBusqueda(res) {
     </div>
   `;
 
-  // Conectamos los clics en cada tarjeta de candidato
   document.getElementById('grid-botones-voto').addEventListener('click', (e) => {
     const btn = e.target.closest('.btn-candidato');
     if (!btn) return;
@@ -127,9 +116,6 @@ function renderizarResultadoBusqueda(res) {
   });
 }
 
-/**
- * Solicita confirmación explícita, envía POST /api/sufragios y reinicia la UI tras votar.
- */
 async function confirmarYRegistrarVoto(persona, candidatoId, candidatoNombre) {
   const confirmado = window.confirm(
     `¿Está seguro que desea emitir su voto por ${candidatoNombre}? Esta acción no se puede deshacer.`
@@ -146,7 +132,6 @@ async function confirmarYRegistrarVoto(persona, candidatoId, candidatoNombre) {
       })
     });
 
-    // Reiniciamos la UI para el siguiente votante (tal como indica el mockup)
     document.getElementById('input-dni-sufragio').value = '';
     document.getElementById('zona-votacion').innerHTML = '';
     document.getElementById('input-dni-sufragio').focus();

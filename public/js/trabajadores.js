@@ -1,19 +1,14 @@
 import { apiFetch } from './app.js';
 
-// Estado en memoria del módulo
 let listaTrabajadores = [];
 let editandoId = null;
 let paginaActual = 1;
 const POR_PAGINA = 10;
 
-/**
- * Carga la vista de Trabajadores (CRUD completo + paginación de 10 en 10).
- */
 export async function cargarTrabajadores() {
   const contenedor = document.getElementById('contenido-trabajadores');
   paginaActual = 1;
 
-  // Calculamos el rango válido de nacimiento (entre 18 y 100 años atrás)
   const hoy = new Date();
   const anioMax = hoy.getFullYear() - 18;
   const anioMin = hoy.getFullYear() - 100;
@@ -118,7 +113,6 @@ export async function cargarTrabajadores() {
   document.getElementById('form-trabajador').addEventListener('submit', manejarEnvioFormulario);
   document.getElementById('btn-cancelar-edicion').addEventListener('click', resetearFormulario);
 
-  // Al buscar, siempre volvemos a la página 1 para no quedar en una página vacía
   document.getElementById('filtro-trabajadores').addEventListener('input', (e) => {
     paginaActual = 1;
     renderizarTabla(e.target.value);
@@ -126,7 +120,6 @@ export async function cargarTrabajadores() {
 
   document.getElementById('tbody-trabajadores').addEventListener('click', manejarAccionTabla);
 
-  // Delegación de eventos para los botones de paginación
   document.getElementById('paginacion-trabajadores').addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-pagina]');
     if (!btn || btn.disabled) return;
@@ -176,7 +169,6 @@ function renderizarTabla(textoFiltro = '') {
     return;
   }
 
-  // Cortamos solo los 10 registros correspondientes a la página actual
   const inicio = (paginaActual - 1) * POR_PAGINA;
   const fin = inicio + POR_PAGINA;
   const paginados = filtrados.slice(inicio, fin);
@@ -204,13 +196,9 @@ function renderizarTabla(textoFiltro = '') {
   renderizarPaginacion(totalPaginas);
 }
 
-/**
- * Dibuja los botones: Anterior | 1 | 2 | 3 | Siguiente
- */
 function renderizarPaginacion(totalPaginas) {
   const nav = document.getElementById('paginacion-trabajadores');
 
-  // Si todo cabe en una sola página, ocultamos la barra
   if (totalPaginas <= 1) {
     nav.innerHTML = '';
     return;

@@ -4,11 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GRUPOJAVAL - Sistema de Sufragio</title>
-  <link rel="icon" type="image/png" href="/favicon.webp">
+  <link rel="icon" type="image/webp" href="/favicon.webp">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
-  <!-- Barra de navegación principal -->
   <header class="navbar">
     <div class="navbar-marca">GRUPOJAVAL</div>
     <button
@@ -31,30 +30,28 @@
     </nav>
   </header>
 
-  <!-- Contenedor principal: solo se muestra la sección con la clase .activa -->
   <main class="contenedor">
     <section id="vista-home" class="vista activa">
       <h2>Tabla de resumen</h2>
-      <div id="contenido-home">Cargando resultados...</div>
+      <div id="contenido-home"></div>
     </section>
 
     <section id="vista-trabajadores" class="vista">
       <h2>Gestión de Trabajadores</h2>
-      <div id="contenido-trabajadores">Módulo CRUD en construcción...</div>
+      <div id="contenido-trabajadores"></div>
     </section>
 
     <section id="vista-equipos" class="vista">
       <h2>Equipos y Propuestas</h2>
-      <div id="contenido-equipos">Módulo Equipos en construcción...</div>
+      <div id="contenido-equipos"></div>
     </section>
 
     <section id="vista-sufragio" class="vista">
       <h2>Sufragio Electrónico</h2>
-      <div id="contenido-sufragio">Módulo Sufragio en construcción...</div>
+      <div id="contenido-sufragio"></div>
     </section>
   </main>
 
-  <!-- type="module" permite usar import/export entre tus archivos de public/js/ -->
   <script type="module" src="/js/app.js"></script>
 </body>
 </html>

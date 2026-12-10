@@ -1,10 +1,6 @@
 import { apiFetch } from './app.js';
 
-/**
- * Carga la vista Home:
- * 1. Trae la lista de procesos para llenar el selector inferior.
- * 2. Trae los resultados del proceso actual (o el elegido por el usuario).
- */
+
 export async function cargarHome() {
   const contenedor = document.getElementById('contenido-home');
   contenedor.innerHTML = '<p>Cargando resultados...</p>';
@@ -22,9 +18,6 @@ export async function cargarHome() {
   }
 }
 
-/**
- * Construye el HTML base del Home y conecta el evento del desplegable de comicios.
- */
 function renderizarEstructuraHome(contenedor, procesos, datosIniciales) {
   const procesoActualId = datosIniciales.proceso.id;
 
@@ -47,10 +40,8 @@ function renderizarEstructuraHome(contenedor, procesos, datosIniciales) {
     </div>
   `;
 
-  // Pintamos la tabla inicial
   renderizarTablaResultados(datosIniciales);
 
-  // Al cambiar el selector, pedimos los resultados del proceso elegido
   const select = document.getElementById('select-comicios-home');
   select.addEventListener('change', async (e) => {
     const idProceso = e.target.value;
@@ -64,9 +55,6 @@ function renderizarEstructuraHome(contenedor, procesos, datosIniciales) {
   });
 }
 
-/**
- * Pinta únicamente la cabecera del proceso y la tabla de Candidato / Puntos / %.
- */
 function renderizarTablaResultados({ proceso, total_votos, resultados }) {
   const bloque = document.getElementById('bloque-resultados');
 
